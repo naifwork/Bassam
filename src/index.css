@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --primary-copper: #b87333;
+    --primary-gold: #ff9d00;
+    --bg-dark: #0f0f13;
+    --bg-card: #1a1a24;
+    --bg-inner: #13131b;
+    --text-light: #f0f0f5;
+    --emerald-green: #2ecc71;
+    --neon-blue: #00ffff;
+    --crimson-red: #e74c3c;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0f0f13;
+    color: #f0f0f5;
+    font-family: 'Mirza', serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    touch-action: manipulation;
+  }
+}
+
+.font-display {
+  font-family: 'Reem Kufi', sans-serif;
+}
+
+.font-body {
+  font-family: 'Mirza', serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes slowPan {
+  0% {
+    transform: scale(1.06) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.11) translate3d(-1.8%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes emberRise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-110px) translateX(18px) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes smelterPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.animate-slow-pan {
+  animation: slowPan 22s ease-in-out infinite;
+}
+
+.animate-ember {
+  animation: emberRise 3.2s ease-out infinite;
+}
+
+.animate-smelter-pulse {
+  animation: smelterPulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-slow-pan,
+  .animate-ember,
+  .animate-smelter-pulse {
+    animation: none;
+  }
+}

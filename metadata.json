@@ -1,0 +1,6 @@
+{
+  "name": "بسام وأسرار الحطام - جبال الدرع العربي",
+  "description": "نموذج أولي قابل للعب للمرحلة الأولى (جبال الدرع العربي) من لعبة بسام وأسرار الحطام: مغامرة الجدول الدوري في ربوع السعودية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

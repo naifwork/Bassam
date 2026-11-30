@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بسام وأسرار الحطام - وثيقة تصميم اللعبة التفاعلية الشاملة (GDD)</title>
+    <!-- خطوط Reem Kufi للعناوين و Mirza للنصوص -->
+    <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;600;700&family=Mirza:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-copper: #b87333;
+            --primary-gold: #ff9d00;
+            --bg-dark: #0f0f13;
+            --bg-card: #1a1a24;
+            --bg-inner: #13131b;
+            --text-light: #f0f0f5;
+            --emerald-green: #2ecc71;
+            --neon-blue: #00ffff;
+            --crimson-red: #e74c3c;
+            --border-glow: rgba(184, 115, 51, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Mirza', serif;
+            font-size: 1.35rem;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.7;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 15%, rgba(46, 204, 113, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(255, 157, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(0, 255, 255, 0.04) 0%, transparent 70%);
+            background-attachment: fixed;
+        }
+
+        h1, h2, h3, h4, h5, .hud-nav a, .hud-btn, .tab-btn, .sim-btn, th, .timeline-label {
+            font-family: 'Reem Kufi', sans-serif;
+        }
+
+        /* شريط تقدم القراءة */
+        #readingProgress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-copper), var(--primary-gold), var(--emerald-green));
+            width: 0%;
+            z-index: 2001;
+            box-shadow: 0 0 12px var(--primary-gold);
+        }
+
+        /* شريط التنقل والتحكم العلوي (HUD) */
+        .hud-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(15, 15, 19, 0.96);
+            border-bottom: 2px solid var(--primary-copper);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px 20px;
+            z-index: 2000;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.85);
+        }
+
+        .hud-nav a, .hud-btn {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.98rem;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(184, 115, 51, 0.35);
+            background: rgba(26, 26, 36, 0.7);
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .hud-nav a:hover, .hud-btn:hover {
+            background: rgba(184, 115, 51, 0.25);
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+        }
+
+        .hud-btn.active-mode {
+            background: var(--emerald-green);
+            color: #000;
+            border-color: #fff;
+            font-weight: bold;
+        }
+
+        .hud-btn.print-action {
+            background: linear-gradient(135deg, var(--primary-copper), #8c531e);
+            color: #fff;
+            border-color: var(--primary-gold);
+        }
+
+        /* الهيرو / الغلاف الرئيسي */
+        .hero {
+            position: relative;
+            min-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.15) 0%, rgba(15, 15, 19, 0.85) 50%, rgba(255, 157, 0, 0.1) 100%), url('Gemini_Generated_Image_1w50ko1w50ko1w50 (1).jpg') no-repeat center center/cover;
+            padding: 130px 20px 60px 20px;
+            border-bottom: 4px solid var(--primary-copper);
+        }
+
+        .hero h1 {
+            font-size: 3.6rem;
+            color: var(--primary-gold);
+            text-shadow: 0 0 25px rgba(255, 157, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .hero h2 {
+            font-size: 1.9rem;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        .credits-badge {
+            background: linear-gradient(135deg, rgba(184,115,51,0.3), rgba(26,26,36,0.9));
+            padding: 15px 30px;
+            border-radius: 14px;
+            border: 1px solid var(--primary-copper);
+            box-shadow: 0 0 20px var(--border-glow);
+            margin-top: 20px;
+            font-size: 1.25rem;
+        }
+
+        /* الحاوية القياسية المضبوطة لمنع أي خروج عن الشاشة */
+        .container {
+            max-width: 1180px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 65px 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.3rem;
+            color: var(--primary-gold);
+            margin-bottom: 12px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #ccc;
+            font-size: 1.25rem;
+            margin-bottom: 35px;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 110px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-copper), var(--primary-gold), var(--emerald-green));
+            margin: 10px auto 0 auto;
+            border-radius: 3px;
+        }
+
+        /* الصناديق والبطاقات العامة */
+        .content-box {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border-glow);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+
+        /* الجداول الرسمية */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-glow);
+        }
+
+        th, td {
+            border: 1px solid #2e2e3d;
+            padding: 12px 16px;
+            text-align: right;
+        }
+
+        th {
+            background: rgba(184, 115, 51, 0.22);
+            color: var(--primary-gold);
+            font-size: 1.1rem;
+        }
+
+        /* =====================================================
+           إصلاح مشكلة الصورة 3: شريط مسار المراحل الأربع بدون تداخل
+           ===================================================== */
+        .worlds-timeline {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: relative;
+            margin: 20px auto 45px auto;
+            max-width: 1000px;
+            padding: 0 15px;
+        }
+
+        /* الخط المتقطع الواصل بين الدوائر */
+        .worlds-timeline::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 12%;
+            right: 12%;
+            height: 3px;
+            border-top: 3px dashed rgba(255, 157, 0, 0.45);
+            z-index: 1;
+        }
+
+        .timeline-step {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 23%;
+            cursor: pointer;
+            transition: transform 0.25s;
+        }
+
+        .timeline-step:hover {
+            transform: translateY(-5px);
+        }
+
+        .timeline-dot {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Reem Kufi', sans-serif;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #fff;
+            border: 3px solid #fff;
+            margin-bottom: 12px;
+            box-shadow: 0 0 18px rgba(0,0,0,0.8);
+        }
+
+        .timeline-label {
+            background: var(--bg-card);
+            border: 1px solid #444;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 1rem;
+            color: var(--text-light);
+            line-height: 1.4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            width: 100%;
+        }
+
+        /* شبكة بطاقات العوالم الأربعة */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 650px) {
+            .grid-4 { grid-template-columns: 1fr; }
+            .worlds-timeline { flex-wrap: wrap; gap: 20px; }
+            .worlds-timeline::before { display: none; }
+            .timeline-step { width: 46%; }
+        }
+
+        .world-card {
+            background: linear-gradient(145deg, #1a1a24, #13131c);
+            border-radius: 16px;
+            padding: 22px;
+            border: 2px solid #333;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .world-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+        }
+
+        .world-stage-tag {
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .world-card h3 {
+            font-size: 1.55rem;
+            color: var(--primary-gold);
+            margin-bottom: 10px;
+        }
+
+        .element-btn {
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+            background: #0b0b10;
+            color: var(--primary-gold);
+            border: 1px solid var(--primary-copper);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 12px 0;
+            transition: 0.2s;
+            direction: ltr;
+        }
+
+        .element-btn:hover {
+            background: var(--primary-copper);
+            color: #fff;
+            box-shadow: 0 0 12px var(--primary-gold);
+        }
+
+        /* =====================================================
+           إصلاح مشكلة الصورة 1: مخططات مسار المراحل (Blueprints)
+           ===================================================== */
+        .blueprint-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            color: var(--text-light);
+            border: 1px solid #444;
+            padding: 10px 20px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-gold);
+            color: var(--primary-gold);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary-gold), var(--primary-copper));
+            color: #000;
+            border-color: #fff;
+            font-weight: bold;
+            box-shadow: 0 0 18px rgba(255, 157, 0, 0.5);
+        }
+
+        .blueprint-box {
+            background: var(--bg-card);
+            border: 2px solid var(--primary-copper);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.75);
+        }
+
+        .blueprint-header {
+            text-align: center;
+            color: var(--primary-gold);
+            font-size: 1.5rem;
+            margin-bottom: 18px;
+        }
+
+        .svg-canvas-wrapper {
+            width: 100%;
+            background: #0c0c12;
+            border: 1px solid #2d2d3d;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 18px;
+            overflow-x: auto;
+        }
+
+        .svg-canvas-wrapper svg {
+            width: 100%;
+            min-width: 750px;
+            height: auto;
+            display: block;
+        }
+
+        .blueprint-analysis {
+            background: var(--bg-inner);
+            border-right: 4px solid var(--primary-gold);
+            padding: 14px 18px;
+            border-radius: 8px;
+            font-size: 1.25rem;
+        }
+
+        /* =====================================================
+           إصلاح مشكلة الصورة 2: محاكي قدر الصهر ومحاكي فنجان القهوة
+           ===================================================== */
+        .simulators-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 24px;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        @media (max-width: 920px) {
+            .simulators-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sim-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary-copper);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.65);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .sim-card h3 {
+            color: var(--primary-gold);
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .sim-desc {
+            text-align: center;
+            color: #ccc;
+            font-size: 1.15rem;
+            margin-bottom: 16px;
+        }
+
+        .ores-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 550px) {
+            .ores-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .ore-select-btn {
+            background: #111118;
+            color: var(--text-light);
+            border: 1px solid #444;
+            padding: 10px 8px;
+            border-radius: 10px;
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .ore-select-btn:hover {
+            border-color: var(--primary-gold);
+        }
+
+        .ore-select-btn.selected {
+            background: rgba(255, 157, 0, 0.22);
+            border: 2px solid var(--primary-gold);
+            color: var(--primary-gold);
+            box-shadow: 0 0 14px rgba(255, 157, 0, 0.45);
+            font-weight: bold;
+        }
+
+        .smelter-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .sim-btn {
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            cursor: pointer;
+            border: 1px solid var(--primary-gold);
+            transition: 0.25s;
+        }
+
+        .sim-btn-primary {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-copper), #995c24);
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .sim-btn-primary:hover {
+            background: var(--primary-gold);
+            color: #000;
+            box-shadow: 0 0 15px var(--primary-gold);
+        }
+
+        .sim-btn-reset {
+            background: #14141d;
+            color: #ff6b6b;
+            border-color: #ff6b6b;
+        }
+
+        .sim-btn-reset:hover {
+            background: #ff6b6b;
+            color: #000;
+        }
+
+        .smelter-output {
+            background: #0d0d13;
+            border: 2px dashed var(--primary-copper);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            min-height: 105px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* عداد فنجان القهوة السعودية */
+        .coffee-bar-track {
+            width: 100%;
+            height: 26px;
+            background: #0d0d13;
+            border: 2px solid var(--primary-copper);
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 14px 0;
+            padding: 2px;
+        }
+
+        .coffee-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #8c531e, var(--primary-gold));
+            border-radius: 16px;
+            transition: width 0.35s ease, background 0.35s ease;
+        }
+
+        .coffee-status-text {
+            text-align: center;
+            font-family: 'Reem Kufi', sans-serif;
+            color: var(--primary-gold);
+            font-size: 1.15rem;
+            margin-bottom: 14px;
+        }
+
+        .coffee-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .coffee-btn-hit {
+            background: rgba(231, 76, 60, 0.15);
+            color: #ff7675;
+            border: 1px solid #e74c3c;
+        }
+
+        .coffee-btn-hit:hover {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .coffee-btn-heal {
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--emerald-green);
+            border: 1px solid var(--emerald-green);
+        }
+
+        .coffee-btn-heal:hover {
+            background: var(--emerald-green);
+            color: #000;
+        }
+
+        /* معرض الصور والشخصيات بدون قص للأطراف + رفع صور */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 20px;
+        }
+
+        .gallery-card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #38384a;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.3s;
+        }
+
+        .gallery-card:hover {
+            border-color: var(--primary-gold);
+            box-shadow: 0 0 20px var(--border-glow);
+        }
+
+        .gallery-img-container {
+            width: 100%;
+            height: 230px;
+            background: #0b0b10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .gallery-img-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* منع قص أي جزء من الصورة */
+            border-radius: 6px;
+        }
+
+        .gallery-info {
+            padding: 14px;
+            text-align: center;
+            border-top: 1px solid #2a2a38;
+        }
+
+        .gallery-info h4 {
+            color: var(--primary-gold);
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .gallery-info p {
+            font-size: 1.05rem;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+        input[type="file"] { display: none; }
+
+        .upload-label {
+            display: inline-block;
+            background: rgba(184, 115, 51, 0.18);
+            border: 1px solid var(--primary-copper);
+            color: var(--primary-gold);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-family: 'Reem Kufi', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .upload-label:hover {
+            background: var(--primary-copper);
+            color: #fff;
+        }
+
+        /* قسم الفيديو والصوتيات */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border: 2px solid var(--primary-copper);
+            border-radius: 14px;
+            overflow: hidden;
+            background: #000;
+            margin-bottom: 25px;
+        }
+
+        .video-wrapper video {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+        }
+
+        .audio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .audio-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary-copper);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .audio-card h4 {
+            color: var(--primary-gold);
+            margin-bottom: 6px;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* النافذة المنبثقة (Modal) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 2px solid var(--primary-gold);
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 540px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 35px rgba(255,157,0,0.45);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            left: 18px;
+            font-size: 2rem;
+            color: #ff4d4d;
+            cursor: pointer;
+            font-family: sans-serif;
+        }
+
+        footer {
+            background: #08080b;
+            text-align: center;
+            padding: 30px;
+            border-top: 2px solid var(--primary-copper);
+            margin-top: 40px;
+        }
+
+        /* إبراز الحقول عند تفعيل وضع التحرير */
+        body.editing-active .editable-text {
+            border-bottom: 1px dashed var(--primary-gold);
+            background: rgba(255, 157, 0, 0.06);
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        /* إعدادات الطباعة وتحويل الـ PDF النظيف */
+        @media print {
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+            .hud-nav, #readingProgress, .upload-label, .video-wrapper, audio {
+                display: none !important;
+            }
+            .hero {
+                min-height: auto !important;
+                padding: 30px !important;
+                background: #fff !important;
+                color: #000 !important;
+                border-bottom: 2px solid #000 !important;
+            }
+            .hero h1, .hero h2, .section-title, h3, h4, th {
+                color: #000 !important;
+                text-shadow: none !important;
+            }
+            .container {
+                padding: 20px 10px !important;
+                page-break-inside: avoid;
+            }
+            .content-box, .world-card, .sim-card, .gallery-card, .blueprint-box, table, th, td {
+                background: #fff !important;
+                color: #000 !important;
+                border-color: #888 !important;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="readingProgress"></div>
+
+    <!-- شريط التنقل والتحكم العلوي -->
+    <nav class="hud-nav">
+        <a href="#hero">الرئيسية</a>
+        <a href="#story">القصة والبيانات</a>
+        <a href="#worlds">العوالم الأربعة</a>
+        <a href="#blueprints">مخططات المراحل</a>
+        <a href="#mechanics">معمل الصهر والقهوة</a>
+        <a href="#gallery">الشخصيات والأصول</a>
+        <a href="#audio">الصوتيات والسيناريو</a>
+        <button class="hud-btn" id="editToggleBtn" onclick="toggleEditMode()">✏️ تعديل النصوص: متوقف</button>
+        <button class="hud-btn" id="ambientWindBtn" onclick="toggleAmbientWind()">🔊 صوت الصحراء: متوقف</button>
+        <button class="hud-btn print-action" onclick="window.print()">🖨️ طباعة / PDF</button>
+    </nav>
+
+    <!-- الواجهة الرئيسية -->
+    <header id="hero" class="hero">
+        <h1 class="editable-text">بسام وأسرار الحطام</h1>
+        <h2 class="editable-text">مغامرة الجدول الدوري في ربوع السعودية</h2>
+        <p class="editable-text" style="font-size: 1.45rem; max-width: 850px;">وثيقة تصميم اللعبة الشاملة والتفاعلية (Master GDD) لمشروع الابتكار التعليمي</p>
+        
+        <div class="credits-badge editable-text">
+            إعداد وإشراف: أ. نايف الشومر | مدرسة الموهوبين العامة بنين بحائل — إدارة تعليم حائل<br>
+            المشاركة في مسابقة: التعلم عبر اللعب (2026 - 2027)
+        </div>
+    </header>
+
+    <!-- 1. البطاقة التوثيقية والقصة الكاملة -->
+    <section id="story" class="container">
+        <h2 class="section-title editable-text">1. البطاقة التعريفية والحبكة الدرامية</h2>
+        <p class="section-subtitle editable-text">التوثيق الأكاديمي والفني الكامل لمشروع اللعبة التعليمية</p>
+
+        <div class="table-responsive">
+            <table>
+                <tr>
+                    <th width="25%">اسم المشروع الكامل</th>
+                    <td class="editable-text">بسام وأسرار الحطام: مغامرة الجدول الدوري في ربوع السعودية</td>
+                    <th width="20%">إعداد وإشراف</th>
+                    <td class="editable-text">أ. نايف الشومر (تعليم حائل)</td>
+                </tr>
+                <tr>
+                    <th>النوع والمنصة</th>
+                    <td class="editable-text">لعبة منصات ثنائية الأبعاد (2D Action-Platformer) — ويب وحاسب وأجهزة ذكية</td>
+                    <th>الفئة المستهدفة</th>
+                    <td class="editable-text">طلاب المرحلة المتوسطة والابتدائية العليا</td>
+                </tr>
+                <tr>
+                    <th>الأسلوب الفني البصري</th>
+                    <td class="editable-text">رسوم ثنائية الأبعاد مستوحاة من أسلوب (Ori & Rayman Legends) بهوية سعودية</td>
+                    <th>المسابقة</th>
+                    <td class="editable-text">مسابقة التعلم عبر اللعب (2026 - 2027)</td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="content-box editable-text">
+            <strong>القصة الكاملة والدافع العلمي:</strong> في قلب ربوعنا السعودية الشامخة، تصدع سد الوادي العظيم بفعل السيول الجارفة، وتآكلت دعاماته الحديدية القديمة بسبب تفاعل الحديد الخام مع الرطوبة والأكسجين (الصدأ)، وانقطعت الكهرباء عن بوابات التصريف وتعكرت المياه بالطين. يستدعي الحكيم "العم خاثر" الفتى الشجاع "بسام" (12 عاما) ويسلمه "قدر الصهر المحمول" ليحمله على كتفه، ويوجهه للانطلاق بسيفه وجواده العربي عبر أربعة عوالم سعودية لاستخراج عناصر الجدول الدوري وصهرها عمليا لإنقاذ السد والقرية التراثية.
+        </div>
+    </section>
+
+    <!-- 2. العوالم الأربعة وشريط المسار التفاعلي (تم إصلاح التداخل والقص تماما) -->
+    <section id="worlds" class="container">
+        <h2 class="section-title editable-text">2. العوالم الأربعة وتوزيع الجدول الدوري</h2>
+        <p class="section-subtitle editable-text">انقر على دوائر المسار أو أزرار العناصر الكيميائية لاستعراض التفاعلات العلمية وسماع الرنين الهوائي</p>
+
+        <!-- شريط المسار العلوي المصلح بدون أي تداخل مع البطاقات -->
+        <div class="worlds-timeline">
+            <div class="timeline-step" onclick="playWindSwoosh(); openModal('المرحلة 1: جبال الدرع العربي', 'يستخرج بسام خام الهيماتيت (Fe) وبلورات الكروم (Cr) بعد مراوغة ثعلب الرمال، ويصهرهما داخل القدر المحمول لإنتاج سبيكة الفولاذ المقاوم للصدأ ولحام شق السد.')">
+                <div class="timeline-dot" style="background: #b87333;">1</div>
+                <div class="timeline-label">المرحلة 1: الدرع العربي<br><small style="color:var(--primary-gold);">Fe + Cr (الفولاذ)</small></div>
+            </div>
+            <div class="timeline-step" onclick="playWindSwoosh(); openModal('المرحلة 2: الواحات الخضراء', 'يمتطي بسام جواده العربي المزود بالخرج الجلدي لنقل لفائف النحاس (Cu) الثقيلة عبر الواحات وإعادة التيار الكهربائي لبوابات السد.')">
+                <div class="timeline-dot" style="background: #2ecc71;">2</div>
+                <div class="timeline-label">المرحلة 2: الواحات الخضراء<br><small style="color:var(--emerald-green);">Cu (نقل الكهرباء)</small></div>
+            </div>
+            <div class="timeline-step" onclick="playWindSwoosh(); openModal('المرحلة 3: الحرات البركانية', 'يتوغل بسام في كهوف اللابة البازلتية لاستخراج الكربون النشط المسامي (C) واستخدامه كفلتر طبيعي لتنقية مياه السد العكرة.')">
+                <div class="timeline-dot" style="background: #e74c3c;">3</div>
+                <div class="timeline-label">المرحلة 3: الحرات البركانية<br><small style="color:#ff7675;">C (تصفية المياه)</small></div>
+            </div>
+            <div class="timeline-step" onclick="playWindSwoosh(); openModal('المرحلة 4: الهضاب والنفود', 'يستخلص بسام السيليكون (Si) من رمال الكوارتز لصناعة الخلايا الشمسية، ويستخدم غاز النيون النبيل (Ne) لإضاءة أبراج الإنذار ليلا.')">
+                <div class="timeline-dot" style="background: #00cccc;">4</div>
+                <div class="timeline-label">المرحلة 4: الهضاب والنفود<br><small style="color:var(--neon-blue);">Si + Ne (الطاقة والإنذار)</small></div>
+            </div>
+        </div>
+
+        <!-- بطاقات العوالم الأربعة -->
+        <div class="grid-4">
+            <div class="world-card" style="border-color: #b87333;">
+                <div>
+                    <span class="world-stage-tag" style="color: #b87333;">المرحلة الأولى — التعدين والصهر</span>
+                    <h3 class="editable-text">1. جبال الدرع العربي</h3>
+                    <p class="editable-text">تضاريس جرانيتية شامخة غنية بعروق خام الهيماتيت الأحمر وجحور الكروم التي يحرسها ثعلب الرمال.</p>
+                    <button class="element-btn" onclick="playWindSwoosh(); openModal('الحديد (Fe) + الكروم (Cr)', 'الحديد وحده يصدأ أمام المياه، لذا يصهره بسام مع الكروم في القدر المحمول لتكوين سبيكة الفولاذ المقاوم للصدأ (Stainless Steel) وإغلاق شق السد.')">Fe + Cr &rarr; Steel</button>
+                </div>
+                <small style="color: var(--primary-gold);">الهدف: لحام دعامات السد المتصدعة</small>
+            </div>
+
+            <div class="world-card" style="border-color: #2ecc71;">
+                <div>
+                    <span class="world-stage-tag" style="color: #2ecc71;">المرحلة الثانية — الخيالة والتوصيل</span>
+                    <h3 class="editable-text">2. الواحات الخضراء</h3>
+                    <p class="editable-text">واحات النخيل وقواطع البازلت الغنية بالنحاس، يمتطي فيها بسام جواده العربي لحمل اللفائف الثقيلة بالخرج الجلدي.</p>
+                    <button class="element-btn" onclick="playWindSwoosh(); openModal('النحاس (Cu - العدد الذري 29)', 'فلز يتميز بموصلية كهربائية فائقة وقابلية للسحب، لكنه ثقيل الكثافة فيتم نقله عبر الخرج الجلدي للجواد العربي لتشغيل بوابات السد.')">Cu (Copper Wire)</button>
+                </div>
+                <small style="color: var(--emerald-green);">الهدف: إعادة الكهرباء لبوابات السد</small>
+            </div>
+
+            <div class="world-card" style="border-color: #e74c3c;">
+                <div>
+                    <span class="world-stage-tag" style="color: #e74c3c;">المرحلة الثالثة — الاستكشاف والفلترة</span>
+                    <h3 class="editable-text">3. الحرات البركانية</h3>
+                    <p class="editable-text">كهوف اللابة البازلتية السوداء في الحرات الخامدة، تحتوي على صخور الكربون المسامي والفحم البركاني النشط.</p>
+                    <button class="element-btn" onclick="playWindSwoosh(); openModal('الكربون النشط (C - العدد الذري 6)', 'يمتلك الفحم النشط مسامية عالية جدا تلتقط الشوائب والطين عبر خاصية الامتزاز السطحي، مما يحول مياه السد العكرة إلى مياه نقية صافية.')">C (Active Carbon)</button>
+                </div>
+                <small style="color: #ff7675;">الهدف: تصفية وتنقية مياه السد العكرة</small>
+            </div>
+
+            <div class="world-card" style="border-color: #00ffff;">
+                <div>
+                    <span class="world-stage-tag" style="color: #00ffff;">المرحلة الرابعة — الطاقة والإنذار</span>
+                    <h3 class="editable-text">4. الهضاب والنفود</h3>
+                    <p class="editable-text">كثبان رمال الكوارتز الذهبية والهضاب المرتفعة المطلة على القرية ليلا، حيث أبراج المراقبة والطاقة.</p>
+                    <button class="element-btn" onclick="playWindSwoosh(); openModal('السيليكون (Si) + النيون (Ne)', 'يستخلص شبه الموصل السيليكون من رمال الكوارتز لصنع خلايا شمسية، ويستخدم غاز النيون النبيل لإضاءة منارات الإنذار الليلي فوق السد.')">Si + Ne (Beacons)</button>
+                </div>
+                <small style="color: var(--neon-blue);">الهدف: تشغيل الخلايا الشمسية وأبراج النيون</small>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. مخططات تصميم المراحل الأربع (تم إصلاح تداخل النصوص وتفعيل الأزرار الأربع) -->
+    <section id="blueprints" class="container">
+        <h2 class="section-title editable-text">3. الهندسة التخطيطية لمسار المراحل (Level Design Blueprints)</h2>
+        <p class="section-subtitle editable-text">رسوم تخطيطية واضحة توضح مسار حركة اللاعب (2D Side-Scrolling Path)، توزيع المنصات، مواقع الخامات، والعقبات في كل مرحلة</p>
+
+        <div class="blueprint-tabs">
+            <button class="tab-btn active" onclick="switchBlueprint(1, this)">⛰️ مخطط المرحلة 1: جبال الدرع العربي</button>
+            <button class="tab-btn" onclick="switchBlueprint(2, this)">🐎 مخطط المرحلة 2: الواحات الخضراء</button>
+            <button class="tab-btn" onclick="switchBlueprint(3, this)">🌋 مخطط المرحلة 3: كهوف الحرات</button>
+            <button class="tab-btn" onclick="switchBlueprint(4, this)">⚡ مخطط المرحلة 4: الهضاب وأبراج النيون</button>
+        </div>
+
+        <div class="blueprint-box">
+            <h3 id="bp-title" class="blueprint-header">تخطيط مسار المرحلة الأولى: التسلق الصخري، مراوغة ثعلب الرمال، ولحام شق السد</h3>
+            
+            <div class="svg-canvas-wrapper" id="bp-svg-container">
+                <!-- يتم حقن الرسم التخطيطي الواضح عبر الجافاسكريبت هنا -->
+            </div>
+
+            <div id="bp-analysis" class="blueprint-analysis editable-text">
+                <strong>تحليل خط المرحلة الأولى:</strong> يعتمد التصميم على التدرج الرأسي (Vertical Platforming) لتعليم اللاعب آليات القفز الأساسي والضرب بالسيف لتكسير عروق الهيماتيت، ثم يدمج التحدي الحركي (مراوغة ثعلب الرمال عند جحر الكروم) بالتطبيق الكيميائي الفوري داخل قدر الصهر عند جدار السد المتصدع.
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. الميكانيكا التفاعلية ومعمل الصهر الحي + عداد فنجان القهوة (شغال 100%) -->
+    <section id="mechanics" class="container">
+        <h2 class="section-title editable-text">4. الميكانيكا التفاعلية ومعمل الصهر الحي</h2>
+        <p class="section-subtitle editable-text">جرب بنفسك آلية دمج العناصر داخل قدر الصهر المحمول واختبر نظام الطاقة التراثي (فنجان القهوة السعودية)</p>
+
+        <div class="simulators-grid">
+            <!-- البطاقة اليمنى: محاكي قدر الصهر الكيميائي -->
+            <div class="sim-card">
+                <div>
+                    <h3>🔥 محاكي قدر الصهر الكيميائي التفاعلي</h3>
+                    <p class="sim-desc">انقر لاختيار الخامات المعدنية ثم اضغط على زر "تشغيل قدر الصهر والدمج" لتوليد السبيكة أو الأداة العلمية:</p>
+                    
+                    <div class="ores-grid">
+                        <button type="button" class="ore-select-btn" data-ore="Fe" onclick="toggleOreSelection(this, 'Fe')">خام الهيماتيت (Fe)</button>
+                        <button type="button" class="ore-select-btn" data-ore="Cr" onclick="toggleOreSelection(this, 'Cr')">بلورات الكروم (Cr)</button>
+                        <button type="button" class="ore-select-btn" data-ore="Cu" onclick="toggleOreSelection(this, 'Cu')">عروق النحاس (Cu)</button>
+                        <button type="button" class="ore-select-btn" data-ore="C" onclick="toggleOreSelection(this, 'C')">فحم الحرات (C)</button>
+                        <button type="button" class="ore-select-btn" data-ore="Si" onclick="toggleOreSelection(this, 'Si')">رمال الكوارتز (Si)</button>
+                        <button type="button" class="ore-select-btn" data-ore="Ne" onclick="toggleOreSelection(this, 'Ne')">غاز النيون (Ne)</button>
+                    </div>
+
+                    <div class="smelter-actions">
+                        <button type="button" class="sim-btn sim-btn-primary" onclick="executeSmelting()">🔥 تشغيل قدر الصهر والدمج</button>
+                        <button type="button" class="sim-btn sim-btn-reset" onclick="resetSmelter()">إفراغ القدر</button>
+                    </div>
+                </div>
+
+                <div class="smelter-output" id="smelterResultBox">
+                    <span style="color: var(--primary-gold); font-family: 'Reem Kufi', sans-serif; font-size: 1.15rem;">قدر الصهر جاهز.. اختر عنصرا أو عنصرين (مثل Fe + Cr أو Si + Ne) لبدء التفاعل!</span>
+                </div>
+            </div>
+
+            <!-- البطاقة اليسرى: محاكي عداد الطاقة (فنجان القهوة السعودية) -->
+            <div class="sim-card">
+                <div>
+                    <h3>☕ محاكي عداد الطاقة (فنجان القهوة السعودية)</h3>
+                    <p class="sim-desc">يمثل فنجان القهوة المزخرف بنقش السدو صحة وحيوية البطل بسام أثناء المغامرة:</p>
+
+                    <div class="coffee-bar-track">
+                        <div class="coffee-bar-fill" id="coffeeFillBar"></div>
+                    </div>
+
+                    <div class="coffee-status-text" id="coffeeStatusText">
+                        مستوى القهوة والحيوية: 100% (طاقة كاملة)
+                    </div>
+                </div>
+
+                <div class="coffee-actions">
+                    <button type="button" class="sim-btn coffee-btn-hit" onclick="modifyCoffeeEnergy(-25)">🦊 اصطدام بثعلب الرمال أو الضب (-25%)</button>
+                    <button type="button" class="sim-btn coffee-btn-heal" onclick="modifyCoffeeEnergy(30)">☕ شرب فنجان قهوة سعودية (+30%)</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. معرض الشخصيات والعوالم والأدوات (مع إمكانية إرفاق وتغيير أي صورة بدون قص) -->
+    <section id="gallery" class="container">
+        <h2 class="section-title editable-text">5. دليل الشخصيات، الكائنات، والأصول الفنية (Art Assets)</h2>
+        <p class="section-subtitle editable-text">جميع الصور معروضة بالكامل بدون قص للأطراف، مع إمكانية استبدال أي صورة من جهازك مباشرة</p>
+
+        <div class="gallery-grid">
+            <div class="gallery-card">
+                <div class="gallery-img-container">
+                    <img id="gal-img-1" src="Gemini_Generated_Image_hs80ymhs80ymhs80.jpg" alt="البطل بسام">
+                </div>
+                <div class="gallery-info">
+                    <h4 class="editable-text">البطل بسام وقدر الصهر</h4>
+                    <p class="editable-text">فتى سعودي (12 سنة) بالثوب والشماغ يحمل السيف وقدر الصهر البرونزي على كتفه.</p>
+                    <label class="upload-label"><input type="file" accept="image/*" onchange="replaceGalleryImage(event, 'gal-img-1')">📷 تغيير الصورة</label>
+                </div>
+            </div>
+
+            <div class="gallery-card">
+                <div class="gallery-img-container">
+                    <img id="gal-img-2" src="Gemini_Generated_Image_vnbx7zvnbx7zvnbx.jpg" alt="العم خاثر">
+                </div>
+                <div class="gallery-info">
+                    <h4 class="editable-text">الحكيم العم خاثر</h4>
+                    <p class="editable-text">مرشد القرية وخبير المعادن، يوجه بسام بالمعادلات الكيميائية السليمة.</p>
+                    <label class="upload-label"><input type="file" accept="image/*" onchange="replaceGalleryImage(event, 'gal-img-2')">📷 تغيير الصورة</label>
+                </div>
+            </div>
+
+            <div class="gallery-card">
+                <div class="gallery-img-container">
+                    <img id="gal-img-3" src="Gemini_Generated_Image_2d508l2d508l2d50.jpg" alt="أدوات وخامات اللعبة">
+                </div>
+                <div class="gallery-info">
+                    <h4 class="editable-text">ترسانة الأدوات والخامات التسعة</h4>
+                    <p class="editable-text">القدر، السيف، الخرج، الهيماتيت، الكروم، الكربون، السيليكون، النيون، وفنجان القهوة.</p>
+                    <label class="upload-label"><input type="file" accept="image/*" onchange="replaceGalleryImage(event, 'gal-img-3')">📷 تغيير الصورة</label>
+                </div>
+            </div>
+
+            <div class="gallery-card">
+                <div class="gallery-img-container">
+                    <img id="gal-img-4" src="Gemini_Generated_Image_9aptnc9aptnc9apt.jpg" alt="الجواد العربي">
+                </div>
+                <div class="gallery-info">
+                    <h4 class="editable-text">الجواد العربي وخرج النحاس</h4>
+                    <p class="editable-text">يحمل لفائف النحاس ذات الكثافة والوزن الثقيل للقفز بها عبر الأودية.</p>
+                    <label class="upload-label"><input type="file" accept="image/*" onchange="replaceGalleryImage(event, 'gal-img-4')">📷 تغيير الصورة</label>
+                </div>
+            </div>
+
+            <div class="gallery-card">
+                <div class="gallery-img-container">
+                    <img id="gal-img-5" src="Gemini_Generated_Image_r7meh4r7meh4r7me.jpg" alt="ثعلب الرمال">
+                </div>
+                <div class="gallery-info">
+                    <h4 class="editable-text">ثعلب الرمال حارس الكروم</h4>
+                    <p class="editable-text">كائن بيئي يحرس بلورات الكروم الفضية في جبال الدرع العربي.</p>
+                    <label class="upload-label"><input type="file" accept="image/*" onchange="replaceGalleryImage(event, 'gal-img-5')">📷 تغيير الصورة</label>
+                </div>
+            </div>
+
+            <div class="gallery-card">
+                <div class="gallery-img-container">
+                    <img id="gal-img-6" src="Gemini_Generated_Image_vfo5qpvfo5qpvfo5.jpg" alt="جبال الدرع العربي">
+                </div>
+                <div class="gallery-info">
+                    <h4 class="editable-text">عالم جبال الدرع العربي والحرات</h4>
+                    <p class="editable-text">بيئة تكسير الخامات المعدنية واستخراج الكربون من الكهوف البركانية.</p>
+                    <label class="upload-label"><input type="file" accept="image/*" onchange="replaceGalleryImage(event, 'gal-img-6')">📷 تغيير الصورة</label>
+                </div>
+            </div>
+
+            <div class="gallery-card">
+                <div class="gallery-img-container">
+                    <img id="gal-img-7" src="Gemini_Generated_Image_769qkr769qkr769q.jpg" alt="عالم الواحات">
+                </div>
+                <div class="gallery-info">
+                    <h4 class="editable-text">عالم الواحات وأبراج الكهرباء</h4>
+                    <p class="editable-text">القفز بالجواد العربي بين النخيل لتوصيل أسلاك النحاس لبوابات السد.</p>
+                    <label class="upload-label"><input type="file" accept="image/*" onchange="replaceGalleryImage(event, 'gal-img-7')">📷 تغيير الصورة</label>
+                </div>
+            </div>
+
+            <div class="gallery-card">
+                <div class="gallery-img-container">
+                    <img id="gal-img-8" src="Gemini_Generated_Image_9tf46r9tf46r9tf4.jpg" alt="أبراج النيون">
+                </div>
+                <div class="gallery-info">
+                    <h4 class="editable-text">عالم الهضاب وأبراج النيون</h4>
+                    <p class="editable-text">تركيب ألواح السيليكون الشمسية وإنارة منارات غاز النيون ليلا.</p>
+                    <label class="upload-label"><input type="file" accept="image/*" onchange="replaceGalleryImage(event, 'gal-img-8')">📷 تغيير الصورة</label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. العرض المرئي، المشغلات الصوتية، والسيناريو الحواري -->
+    <section id="audio" class="container">
+        <h2 class="section-title editable-text">6. العرض التشويقي، التسجيلات الصوتية، والسيناريو</h2>
+        <p class="section-subtitle editable-text">مشغل التريلر الرسمي ومشغلات الحوارات الصوتية ونص السيناريو الكامل</p>
+
+        <div class="video-wrapper">
+            <video controls poster="Gemini_Generated_Image_1w50ko1w50ko1w50 (1).jpg">
+                <source src="trailer.mp4" type="video/mp4">
+                متصفحك لا يدعم تشغيل الفيديو.
+            </video>
+        </div>
+
+        <div class="audio-grid">
+            <div class="audio-card">
+                <h4 class="editable-text">🎙️ التسجيل الصوتي الكامل للتريلر</h4>
+                <p class="editable-text" style="font-size: 1.05rem; color: #bbb;">يشمل مقدمة الراوي، توجيهات العم خاثر، وحماس البطل بسام.</p>
+                <audio controls>
+                    <source src="ElevenLabs_2026-11-07T18_11_10_Noorah_pvc_s50_v3.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+            <div class="audio-card">
+                <h4 class="editable-text">🎙️ مسار صوتي إضافي (حوار الشخصيات)</h4>
+                <p class="editable-text" style="font-size: 1.05rem; color: #bbb;">مخصص لربط ملفات الأداء الصوتي المنفصلة للشخصيات.</p>
+                <audio controls>
+                    <source src="dialogue.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+        </div>
+
+        <div class="content-box editable-text">
+            <strong>نص السيناريو الحواري المعتمد (بدون تشكيل):</strong><br>
+            • <strong>الراوي (المقدمة):</strong> في قلب ربوعنا السعودية الشامخة، تصدع سد الوادي العظيم بفعل السيول الجارفة، وتآكلت دعاماته الحديدية القديمة، لتبدأ رحلة البطل بسام في استكشاف أسرار الجدول الدوري لإنقاذ قريته التراثية!<br>
+            • <strong>العم خاثر:</strong> يا بسام، الحديد وحده يصدأ ويضعف أمام المياه! خذ قدر الصهر هذا على كتفك، وانطلق إلى جبال الدرع العربي لتجمع خام الهيماتيت وتمزجه بالكروم، فتصنع سبيكة الفولاذ الصلبة لإغلاق شق السد. وبعدها يا بني، ستحتاج إلى النحاس من مناجم الواحات لإعادة الكهرباء لبواباتنا، والكربون النقي لتصفية المياه العكرة!<br>
+            • <strong>بسام:</strong> أبشر يا عم خاثر! سأستخدم سيفي لكسر الصخور وجمع الخامات، وأسخر جوادي العربي وخرجه الجلدي لنقل لفائف النحاس الثقيلة عبر الأودية. ثم سأصعد إلى كهوف الحرات البركانية وقمم الهضاب، لأجمع السيليكون من رمال الكوارتز وغاز النيون، وأشغل أبراج الطاقة الشمسية والإنذار المضيئة!<br>
+            • <strong>الراوي (الخاتمة):</strong> أربعة عوالم ساحرة، وتفاعلات كيميائية حقيقية بين يديك.. بسام وأسرار الحطام: مغامرة الجدول الدوري في ربوع السعودية!
+        </div>
+    </section>
+
+    <!-- نافذة منبثقة (Modal) -->
+    <div id="elementModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle" style="color: var(--primary-gold); margin-bottom: 14px; font-size: 1.8rem;"></h3>
+            <p id="modalDesc" style="font-size: 1.3rem; line-height: 1.8;"></p>
+        </div>
+    </div>
+
+    <footer>
+        <p class="editable-text">جميع الحقوق محفوظة &copy; 2026 - 2027 | إعداد وتصميم: أ. نايف الشومر — مدرسة الموهوبين العامة بنين بحائل</p>
+        <p style="font-size: 1rem; color: var(--primary-gold); margin-top: 6px;">وثيقة تصميم اللعبة الشاملة (GDD) — مسابقة التعلم عبر اللعب</p>
+    </footer>
+
+    <script>
+        /* =========================================================
+           1. بيانات ومخططات المراحل الأربع (SVG واضح بدون أي تداخل)
+           ========================================================= */
+        const blueprintsData = {
+            1: {
+                title: "تخطيط مسار المرحلة الأولى: التسلق الصخري، مراوغة ثعلب الرمال، ولحام شق السد",
+                analysis: "<strong>تحليل خط المرحلة الأولى:</strong> يعتمد التصميم على التدرج الرأسي (Vertical Platforming) لتعليم اللاعب آليات القفز الأساسي والضرب بالسيف لتكسير عروق الهيماتيت، ثم يدمج التحدي الحركي (مراوغة ثعلب الرمال عند جحر الكروم) بالتطبيق الكيميائي الفوري داخل قدر الصهر عند جدار السد المتصدع.",
+                svg: `
+                <svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg">
+                    <!-- خلفية شبكية خفيفة -->
+                    <defs>
+                        <pattern id="grid1" width="40" height="40" patternUnits="userSpaceOnUse">
+                            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="920" height="310" fill="url(#grid1)"/>
+
+                    <!-- مسار الحركة المتقطع (مرسوم خلف النصوص وبعيدا عنها) -->
+                    <path d="M 130 215 Q 230 140 330 175 T 540 120 Q 670 95 770 165" fill="none" stroke="#ff9d00" stroke-width="4" stroke-dasharray="10,8"/>
+
+                    <!-- المنصة 1: البداية -->
+                    <rect x="60" y="225" width="145" height="38" rx="8" fill="#3a2618" stroke="#b87333" stroke-width="2"/>
+                    <circle cx="130" cy="205" r="14" fill="#2ecc71" stroke="#fff" stroke-width="3"/>
+                    <rect x="55" y="270" width="155" height="30" rx="6" fill="#181822" stroke="#2ecc71" stroke-width="1.5"/>
+                    <text x="132" y="290" fill="#ffffff" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">1. بداية المرحلة (بسام)</text>
+
+                    <!-- المنصة 2: تكسير الهيماتيت -->
+                    <rect x="260" y="185" width="155" height="38" rx="8" fill="#3a2618" stroke="#b87333" stroke-width="2"/>
+                    <polygon points="335,148 318,180 352,180" fill="#e74c3c" stroke="#fff" stroke-width="2"/>
+                    <rect x="245" y="105" width="185" height="32" rx="6" fill="#181822" stroke="#e74c3c" stroke-width="1.5"/>
+                    <text x="337" y="126" fill="#ff9d00" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">2. تكسير الهيماتيت (Fe)</text>
+
+                    <!-- المنصة 3: ثعلب الرمال والكروم -->
+                    <rect x="465" y="130" width="160" height="38" rx="8" fill="#3a2618" stroke="#b87333" stroke-width="2"/>
+                    <circle cx="545" cy="110" r="14" fill="#e67e22" stroke="#fff" stroke-width="3"/>
+                    <rect x="440" y="48" width="210" height="32" rx="6" fill="#181822" stroke="#00ffff" stroke-width="1.5"/>
+                    <text x="545" y="69" fill="#00ffff" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">3. ثعلب الرمال + الكروم (Cr)</text>
+
+                    <!-- المنصة 4: جدار السد وصهر الفولاذ -->
+                    <rect x="680" y="185" width="190" height="75" rx="8" fill="#252836" stroke="#ff9d00" stroke-width="2.5"/>
+                    <rect x="758" y="150" width="28" height="28" rx="5" fill="#ff9d00" stroke="#fff" stroke-width="2.5"/>
+                    <rect x="665" y="98" width="220" height="34" rx="6" fill="#181822" stroke="#ff9d00" stroke-width="1.5"/>
+                    <text x="775" y="120" fill="#2ecc71" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">4. صهر الفولاذ وترميم السد</text>
+                </svg>`
+            },
+            2: {
+                title: "تخطيط مسار المرحلة الثانية: عدو الجواد العربي، تحميل خرج النحاس، وتوصيل البوابات",
+                analysis: "<strong>تحليل خط المرحلة الثانية:</strong> يركز التصميم على السرعة الأفقية (High-Speed Horizontal Platforming) والقفز الطويل بالجواد العربي فوق القنوات المائية، مع محاكاة فيزياء الوزن الثقيل لمعدن النحاس داخل الخرج الجلدي حتى الوصول لمحطة كهرباء السد.",
+                svg: `
+                <svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="920" height="310" fill="#0c1310"/>
+                    <path d="M 120 200 Q 250 120 350 190 Q 470 110 560 185 Q 670 120 780 180" fill="none" stroke="#2ecc71" stroke-width="4" stroke-dasharray="12,8"/>
+
+                    <rect x="45" y="210" width="150" height="40" rx="8" fill="#1b3b2b" stroke="#2ecc71" stroke-width="2"/>
+                    <circle cx="120" cy="190" r="14" fill="#ff9d00" stroke="#fff" stroke-width="3"/>
+                    <rect x="35" y="260" width="170" height="32" rx="6" fill="#141e19" stroke="#2ecc71" stroke-width="1.5"/>
+                    <text x="120" y="281" fill="#fff" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">1. امتطاء الجواد العربي</text>
+
+                    <rect x="275" y="198" width="150" height="40" rx="8" fill="#1b3b2b" stroke="#b87333" stroke-width="2"/>
+                    <circle cx="350" cy="178" r="14" fill="#b87333" stroke="#fff" stroke-width="3"/>
+                    <rect x="250" y="95" width="200" height="32" rx="6" fill="#181822" stroke="#b87333" stroke-width="1.5"/>
+                    <text x="350" y="116" fill="#ff9d00" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">2. تعبئة خرج النحاس (Cu)</text>
+
+                    <rect x="485" y="195" width="150" height="40" rx="8" fill="#1b3b2b" stroke="#2ecc71" stroke-width="2"/>
+                    <polygon points="560,158 543,190 577,190" fill="#00ffff" stroke="#fff" stroke-width="2"/>
+                    <rect x="460" y="85" width="200" height="32" rx="6" fill="#181822" stroke="#00ffff" stroke-width="1.5"/>
+                    <text x="560" y="106" fill="#00ffff" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">3. القفز فوق قنوات الواحة</text>
+
+                    <rect x="695" y="190" width="180" height="65" rx="8" fill="#252836" stroke="#ff9d00" stroke-width="2.5"/>
+                    <rect x="770" y="155" width="28" height="28" rx="5" fill="#2ecc71" stroke="#fff" stroke-width="2.5"/>
+                    <rect x="675" y="95" width="220" height="32" rx="6" fill="#181822" stroke="#2ecc71" stroke-width="1.5"/>
+                    <text x="785" y="116" fill="#2ecc71" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">4. توصيل كهرباء بوابات السد</text>
+                </svg>`
+            },
+            3: {
+                title: "تخطيط مسار المرحلة الثالثة: النزول لكهوف الحرات البركانية وتصفية المياه بالكربون النشط",
+                analysis: "<strong>تحليل خط المرحلة الثالثة:</strong> يعتمد التصميم على الاستكشاف داخل الكهوف البازلتية (Cave Exploration)، حيث يكسر بسام صخور الفحم النشط المسامي ويتفادى الانهيارات الصخرية، ثم يرتب طبقات الفلتر الكربوني لتنقية مياه السد العكرة.",
+                svg: `
+                <svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="920" height="310" fill="#140f12"/>
+                    <path d="M 120 130 Q 240 210 345 195 Q 460 120 555 160 Q 670 210 780 165" fill="none" stroke="#e74c3c" stroke-width="4" stroke-dasharray="10,8"/>
+
+                    <rect x="50" y="140" width="145" height="38" rx="8" fill="#2d2326" stroke="#e74c3c" stroke-width="2"/>
+                    <circle cx="120" cy="120" r="14" fill="#2ecc71" stroke="#fff" stroke-width="3"/>
+                    <rect x="40" y="65" width="165" height="32" rx="6" fill="#181822" stroke="#2ecc71" stroke-width="1.5"/>
+                    <text x="122" y="86" fill="#fff" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">1. مدخل حرة البازلت</text>
+
+                    <rect x="270" y="205" width="150" height="38" rx="8" fill="#2d2326" stroke="#999" stroke-width="2"/>
+                    <polygon points="345,168 328,200 362,200" fill="#555" stroke="#fff" stroke-width="2"/>
+                    <rect x="245" y="255" width="200" height="32" rx="6" fill="#181822" stroke="#ff9d00" stroke-width="1.5"/>
+                    <text x="345" y="276" fill="#ff9d00" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">2. استخراج الفحم النشط (C)</text>
+
+                    <rect x="480" y="170" width="150" height="38" rx="8" fill="#2d2326" stroke="#e74c3c" stroke-width="2"/>
+                    <circle cx="555" cy="150" r="14" fill="#e74c3c" stroke="#fff" stroke-width="3"/>
+                    <rect x="455" y="80" width="200" height="32" rx="6" fill="#181822" stroke="#e74c3c" stroke-width="1.5"/>
+                    <text x="555" y="101" fill="#ff7675" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">3. عبور تجاويف اللابة</text>
+
+                    <rect x="695" y="175" width="180" height="65" rx="8" fill="#162a3a" stroke="#00ffff" stroke-width="2.5"/>
+                    <rect x="770" y="140" width="28" height="28" rx="5" fill="#00ffff" stroke="#fff" stroke-width="2.5"/>
+                    <rect x="675" y="85" width="220" height="32" rx="6" fill="#181822" stroke="#00ffff" stroke-width="1.5"/>
+                    <text x="785" y="106" fill="#00ffff" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">4. حوض فلترة وتنقية المياه</text>
+                </svg>`
+            },
+            4: {
+                title: "تخطيط مسار المرحلة الرابعة: كثبان الكوارتز، صهر السيليكون، وإضاءة أبراج النيون",
+                analysis: "<strong>تحليل خط المرحلة الرابعة:</strong> يجمع التصميم النهائي بين الكثبان الرملية والمنصات المرتفعة ليلا؛ حيث يجمع اللاعب بلورات الكوارتز لتصنيع خلايا السيليكون الشمسية، ثم يصعد لأعلى قمة الهضبة لتشغيل منارة غاز النيون النبيل.",
+                svg: `
+                <svg viewBox="0 0 920 310" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="920" height="310" fill="#0a101d"/>
+                    <path d="M 120 225 Q 240 160 345 195 Q 460 110 555 145 Q 660 70 785 115" fill="none" stroke="#00ffff" stroke-width="4" stroke-dasharray="10,8"/>
+
+                    <rect x="50" y="235" width="145" height="36" rx="8" fill="#4a3520" stroke="#ff9d00" stroke-width="2"/>
+                    <circle cx="120" cy="215" r="14" fill="#ff9d00" stroke="#fff" stroke-width="3"/>
+                    <rect x="35" y="145" width="175" height="32" rx="6" fill="#181822" stroke="#ff9d00" stroke-width="1.5"/>
+                    <text x="122" y="166" fill="#ff9d00" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">1. كثبان رمال الكوارتز (Si)</text>
+
+                    <rect x="270" y="205" width="150" height="36" rx="8" fill="#2c3e50" stroke="#00ffff" stroke-width="2"/>
+                    <polygon points="345,168 328,200 362,200" fill="#00ffff" stroke="#fff" stroke-width="2"/>
+                    <rect x="245" y="255" width="200" height="32" rx="6" fill="#181822" stroke="#00ffff" stroke-width="1.5"/>
+                    <text x="345" y="276" fill="#00ffff" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">2. صهر شرائح السيليكون</text>
+
+                    <rect x="480" y="155" width="150" height="36" rx="8" fill="#2c3e50" stroke="#00ffff" stroke-width="2"/>
+                    <circle cx="555" cy="135" r="14" fill="#00ffff" stroke="#fff" stroke-width="3"/>
+                    <rect x="455" y="65" width="200" height="32" rx="6" fill="#181822" stroke="#00ffff" stroke-width="1.5"/>
+                    <text x="555" y="86" fill="#fff" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">3. تجميع كبسولات النيون (Ne)</text>
+
+                    <rect x="700" y="125" width="175" height="125" rx="8" fill="#1a2536" stroke="#00ffff" stroke-width="2.5"/>
+                    <rect x="772" y="90" width="30" height="30" rx="6" fill="#00ffff" stroke="#fff" stroke-width="2.5"/>
+                    <rect x="675" y="38" width="225" height="34" rx="6" fill="#181822" stroke="#2ecc71" stroke-width="1.5"/>
+                    <text x="787" y="60" fill="#2ecc71" font-family="Reem Kufi, sans-serif" font-size="14" text-anchor="middle">4. إضاءة برج الطاقة والإنذار</text>
+                </svg>`
+            }
+        };
+
+        function switchBlueprint(stageNum, btnElement) {
+            playWindSwoosh();
+            document.querySelectorAll('.blueprint-tabs .tab-btn').forEach(btn => btn.classList.remove('active'));
+            if (btnElement) btnElement.classList.add('active');
+
+            const data = blueprintsData[stageNum];
+            document.getElementById('bp-title').innerText = data.title;
+            document.getElementById('bp-svg-container').innerHTML = data.svg;
+            document.getElementById('bp-analysis').innerHTML = data.analysis;
+        }
+
+        /* =========================================================
+           2. محاكي قدر الصهر الكيميائي (يعمل بالكامل 100%)
+           ========================================================= */
+        let selectedOres = [];
+
+        function toggleOreSelection(btn, oreCode) {
+            playWindSwoosh();
+            const index = selectedOres.indexOf(oreCode);
+            if (index > -1) {
+                selectedOres.splice(index, 1);
+                btn.classList.remove('selected');
+                btn.innerText = btn.innerText.replace(' ✓', '');
+            } else {
+                selectedOres.push(oreCode);
+                btn.classList.add('selected');
+                if (!btn.innerText.includes('✓')) {
+                    btn.innerText = btn.innerText + ' ✓';
+                }
+            }
+        }
+
+        function executeSmelting() {
+            playWindSwoosh();
+            const box = document.getElementById('smelterResultBox');
+            if (selectedOres.length === 0) {
+                box.innerHTML = `<span style="color:#ff7675; font-family:'Reem Kufi',sans-serif;">⚠️ القدر فارغ! يرجى النقر على عنصر واحد أو عنصرين من الأزرار أعلاه أولا.</span>`;
+                return;
+            }
+
+            const has = (code) => selectedOres.includes(code);
+
+            if (has('Fe') && has('Cr') && selectedOres.length === 2) {
+                box.innerHTML = `
+                    <strong style="color:#2ecc71; font-family:'Reem Kufi',sans-serif; font-size:1.25rem;">✅ تفاعل ناجح: سبيكة الفولاذ المقاوم للصدأ (Stainless Steel)</strong>
+                    <p style="margin-top:6px; color:#f0f0f5;">المعادلة: Fe + Cr + حرارة القدر &rarr; سبيكة صلبة مقاومة للرطوبة والأكسدة، جاهزة للحام شق السد العظيم!</p>`;
+            } else if (has('Si') && has('Ne') && selectedOres.length === 2) {
+                box.innerHTML = `
+                    <strong style="color:#00ffff; font-family:'Reem Kufi',sans-serif; font-size:1.25rem;">✅ تفاعل ناجح: منظومة أبراج الطاقة الشمسية والإنذار الضوئي</strong>
+                    <p style="margin-top:6px; color:#f0f0f5;">المعادلة: خلايا السيليكون الكهروضوئية (Si) + مصابيح غاز النيون النبيل (Ne) &rarr; إنارة مستدامة فوق الهضاب!</p>`;
+            } else if (has('Fe') && selectedOres.length === 1) {
+                box.innerHTML = `
+                    <strong style="color:#ff9d00; font-family:'Reem Kufi',sans-serif; font-size:1.2rem;">⚠️ حديد منصهر خام فقط (Fe)</strong>
+                    <p style="margin-top:6px; color:#ccc;">تذكر نصيحة العم خاثر: الحديد وحده يصدأ أمام المياه! أضف إليه بلورات الكروم (Cr) لصنع الفولاذ المقاوم للصدأ.</p>`;
+            } else if (has('Cr') && selectedOres.length === 1) {
+                box.innerHTML = `
+                    <strong style="color:#00ffff; font-family:'Reem Kufi',sans-serif; font-size:1.2rem;">💎 بلورات الكروم النقية (Cr)</strong>
+                    <p style="margin-top:6px; color:#ccc;">عنصر مقاوم للتآكل، ادمجه الآن مع خام الهيماتيت (Fe) داخل القدر لتكوين سبيكة الفولاذ.</p>`;
+            } else if (has('Cu') && selectedOres.length === 1) {
+                box.innerHTML = `
+                    <strong style="color:#2ecc71; font-family:'Reem Kufi',sans-serif; font-size:1.25rem;">✅ صياغة ناجحة: لفائف وأسلاك النحاس الموصلة (Cu)</strong>
+                    <p style="margin-top:6px; color:#f0f0f5;">تم سحب النحاس إلى كابلات فائقة التوصيل الكهربائي، جاهزة للتحميل في الخرج الجلدي للجواد العربي!</p>`;
+            } else if (has('C') && selectedOres.length === 1) {
+                box.innerHTML = `
+                    <strong style="color:#2ecc71; font-family:'Reem Kufi',sans-serif; font-size:1.25rem;">✅ تجهيز ناجح: مرشح الكربون النشط المسامي (Active Carbon)</strong>
+                    <p style="margin-top:6px; color:#f0f0f5;">تم تنشيط مسامات الفحم البركاني لامتزاز الشوائب والطين وتصفية مياه السد العكرة بالكامل!</p>`;
+            } else if (has('Si') && selectedOres.length === 1) {
+                box.innerHTML = `
+                    <strong style="color:#ff9d00; font-family:'Reem Kufi',sans-serif; font-size:1.2rem;">☀️ شرائح شبه الموصل: السيليكون النقي (Si)</strong>
+                    <p style="margin-top:6px; color:#ccc;">تم استخلاص السيليكون من رمال الكوارتز، أضف إليه غاز النيون (Ne) لتشغيل أبراج المراقبة والإنذار الليلي.</p>`;
+            } else if (has('Ne') && selectedOres.length === 1) {
+                box.innerHTML = `
+                    <strong style="color:#00ffff; font-family:'Reem Kufi',sans-serif; font-size:1.2rem;">💡 كبسولة غاز النيون النبيل (Ne)</strong>
+                    <p style="margin-top:6px; color:#ccc;">غاز خامل يضيء بوهج ساطع عند مرور التيار، ادمجه مع خلايا السيليكون (Si) لتشغيل الأبراج.</p>`;
+            } else {
+                box.innerHTML = `
+                    <strong style="color:#ff9d00; font-family:'Reem Kufi',sans-serif; font-size:1.2rem;">🔬 مزيج غير قياسي (${selectedOres.join(' + ')})</strong>
+                    <p style="margin-top:6px; color:#ccc;">لإصلاح السد، جرب دمج (Fe + Cr) للفولاذ، أو (Si + Ne) للأبراج، أو صهر (Cu) أو (C) بشكل منفرد!</p>`;
+            }
+        }
+
+        function resetSmelter() {
+            playWindSwoosh();
+            selectedOres = [];
+            document.querySelectorAll('.ore-select-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                btn.innerText = btn.innerText.replace(' ✓', '');
+            });
+            document.getElementById('smelterResultBox').innerHTML = `
+                <span style="color: var(--primary-gold); font-family: 'Reem Kufi', sans-serif; font-size: 1.15rem;">تم إفراغ القدر.. اختر عنصرا أو عنصرين لبدء التفاعل الكيميائي!</span>`;
+        }
+
+        /* =========================================================
+           3. محاكي عداد طاقة فنجان القهوة السعودية (يعمل بالكامل 100%)
+           ========================================================= */
+        let coffeeEnergy = 100;
+
+        function modifyCoffeeEnergy(delta) {
+            playWindSwoosh();
+            coffeeEnergy = Math.max(0, Math.min(100, coffeeEnergy + delta));
+            const fillBar = document.getElementById('coffeeFillBar');
+            const statusText = document.getElementById('coffeeStatusText');
+
+            fillBar.style.width = coffeeEnergy + '%';
+
+            if (coffeeEnergy >= 75) {
+                fillBar.style.background = 'linear-gradient(90deg, #8c531e, #ff9d00)';
+                statusText.style.color = '#ff9d00';
+                statusText.innerText = `مستوى القهوة والحيوية: ${coffeeEnergy}% (نشاط عالٍ)`;
+            } else if (coffeeEnergy >= 35) {
+                fillBar.style.background = 'linear-gradient(90deg, #b87333, #f39c12)';
+                statusText.style.color = '#f39c12';
+                statusText.innerText = `مستوى القهوة والحيوية: ${coffeeEnergy}% (طاقة متوسطة)`;
+            } else if (coffeeEnergy > 0) {
+                fillBar.style.background = '#e74c3c';
+                statusText.style.color = '#ff7675';
+                statusText.innerText = `⚠️ مستوى القهوة والحيوية: ${coffeeEnergy}% (يحتاج لفنجان قهوة!)`;
+            } else {
+                fillBar.style.background = '#555';
+                statusText.style.color = '#ff4d4d';
+                statusText.innerText = `🚨 نفدت الطاقة (0%)! اشرب فنجان قهوة سعودية لاستعادة الحيوية.`;
+            }
+        }
+
+        /* =========================================================
+           4. استبدال الصور، وضع تحرير النصوص، والـ Modal، والصوت
+           ========================================================= */
+        function replaceGalleryImage(event, imgId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const img = document.getElementById(imgId);
+            img.src = URL.createObjectURL(file);
+        }
+
+        let isEditMode = false;
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const btn = document.getElementById('editToggleBtn');
+            document.body.classList.toggle('editing-active', isEditMode);
+            document.querySelectorAll('.editable-text').forEach(el => {
+                el.contentEditable = isEditMode ? "true" : "false";
+            });
+            btn.innerText = isEditMode ? "✏️ تعديل النصوص: مفعل 🟢" : "✏️ تعديل النصوص: متوقف";
+            btn.classList.toggle('active-mode', isEditMode);
+        }
+
+        function openModal(title, desc) {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            document.getElementById('elementModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('elementModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('elementModal');
+            if (event.target === modal) modal.style.display = 'none';
+        };
+
+        // مؤثر الرنين الهوائي
+        function playWindSwoosh() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const bufferSize = ctx.sampleRate * 0.35;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(400, ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(1100, ctx.currentTime + 0.18);
+                filter.frequency.exponentialRampToValueAtTime(300, ctx.currentTime + 0.35);
+                filter.Q.value = 3;
+
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.01, ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 0.12);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                noise.start();
+                noise.stop(ctx.currentTime + 0.35);
+            } catch (e) {}
+        }
+
+        // صوت رياح الصحراء المستمر
+        let ambientAudioCtx = null;
+        let isAmbientPlaying = false;
+        function toggleAmbientWind() {
+            const btn = document.getElementById('ambientWindBtn');
+            if (!isAmbientPlaying) {
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    ambientAudioCtx = new AudioContext();
+                    const bufferSize = ambientAudioCtx.sampleRate * 4;
+                    const buffer = ambientAudioCtx.createBuffer(1, bufferSize, ambientAudioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * 0.45;
+
+                    const noiseSource = ambientAudioCtx.createBufferSource();
+                    noiseSource.buffer = buffer;
+                    noiseSource.loop = true;
+
+                    const filter = ambientAudioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 340;
+                    filter.Q.value = 4;
+
+                    const gainNode = ambientAudioCtx.createGain();
+                    gainNode.gain.value = 0.1;
+
+                    noiseSource.connect(filter);
+                    filter.connect(gainNode);
+                    gainNode.connect(ambientAudioCtx.destination);
+                    noiseSource.start();
+
+                    isAmbientPlaying = true;
+                    btn.innerText = '🔊 صوت الصحراء: يعمل 🟢';
+                } catch (e) {}
+            } else {
+                if (ambientAudioCtx) ambientAudioCtx.close();
+                isAmbientPlaying = false;
+                btn.innerText = '🔊 صوت الصحراء: متوقف';
+            }
+        }
+
+        // شريط تقدم القراءة وتحميل المخطط الأول تلقائيا
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const bar = document.getElementById('readingProgress');
+            if (bar && height > 0) bar.style.width = ((winScroll / height) * 100) + '%';
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            switchBlueprint(1, document.querySelector('.blueprint-tabs .tab-btn'));
+        });
+    </script>
+</body>
+</html>
