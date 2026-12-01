@@ -98,3 +98,123 @@
     animation: none;
   }
 }
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #141418 !important;
+    direction: rtl !important;
+    user-select: text !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .gdd-print-root {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    height: auto !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #141418 !important;
+  }
+
+  .gdd-hero {
+    background: #faf6f0 !important;
+    border-bottom: 2px solid #b87333 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .gdd-section {
+    page-break-inside: auto;
+    break-inside: auto;
+    margin-top: 18px !important;
+  }
+
+  .gdd-card {
+    background: #ffffff !important;
+    color: #141418 !important;
+    border: 1.5px solid #b87333 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .gdd-print-root h1,
+  .gdd-print-root h2,
+  .gdd-print-root h3 {
+    color: #7a4212 !important;
+    text-shadow: none !important;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  .gdd-print-root p,
+  .gdd-print-root li,
+  .gdd-print-root td,
+  .gdd-print-root div {
+    color: #1c1c22 !important;
+  }
+
+  .gdd-print-root table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .gdd-print-root th {
+    background: #f5eadb !important;
+    color: #7a4212 !important;
+    border: 1px solid #c99d6e !important;
+  }
+
+  .gdd-print-root td {
+    background: #ffffff !important;
+    border: 1px solid #d7c5b2 !important;
+  }
+
+  .gdd-gallery-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .gdd-img-wrap {
+    height: 155px !important;
+    background: #f7f4ef !important;
+  }
+
+  .gdd-print-root svg {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .gdd-footer {
+    background: #faf6f0 !important;
+    border-top: 1.5px solid #b87333 !important;
+    margin-top: 20px !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+}
+

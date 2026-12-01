@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Play, RotateCcw, Home, Wrench, AlertCircle } from 'lucide-react';
+import { Play, RotateCcw, Home, Wrench, AlertCircle, BookOpen } from 'lucide-react';
 import { soundEngine } from './game/audio';
 import { Stage1GameEngine } from './game/engine';
 import { INTRO_DIALOGUE, UNCLE_HINT_DIALOGUE } from './game/levelData';
 import type { DialogueLine, GamePhase, HudSnapshot } from './game/types';
 import { DialogueModal } from './components/DialogueModal';
 import { GameHud } from './components/GameHud';
+import { GddDocumentView } from './components/GddDocumentView';
 import { SmelterModal } from './components/SmelterModal';
 import { TitleScreen } from './components/TitleScreen';
 import { TouchControls } from './components/TouchControls';
@@ -35,6 +36,8 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
 
   const [phase, setPhaseState] = useState<GamePhase>('TITLE');
+  const [showGdd, setShowGdd] = useState(false);
+  const showGddRef = useRef(false);
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
   const [dialogueLines, setDialogueLines] = useState<DialogueLine[]>(INTRO_DIALOGUE);
   const [dialogueActionLabel, setDialogueActionLabel] = useState('انطلق للمغامرة');
@@ -120,6 +123,15 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       const engine = engineRef.current;
       if (!engine) return;
+
+      if (showGddRef.current) {
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          showGddRef.current = false;
+          setShowGdd(false);
+        }
+        return;
+      }
 
       const currentPhase = phaseRef.current;
 
@@ -229,8 +241,37 @@ export default function App() {
 
   const handleReturnTitle = useCallback(() => {
     soundEngine.playUiClick();
+    showGddRef.current = false;
+    setShowGdd(false);
     engineRef.current?.resetLevel();
     setPhase('TITLE');
+  }, [setPhase]);
+
+  const handleOpenGdd = useCallback(() => {
+    soundEngine.playUiClick();
+    if (phaseRef.current === 'PLAYING') {
+      setPhase('PAUSED');
+    }
+    showGddRef.current = true;
+    setShowGdd(true);
+  }, [setPhase]);
+
+  const handlePlayFromGdd = useCallback(() => {
+    soundEngine.unlock();
+    soundEngine.playUiClick();
+    showGddRef.current = false;
+    setShowGdd(false);
+    if (phaseRef.current === 'TITLE') {
+      engineRef.current?.resetLevel();
+      setDialogueLines(INTRO_DIALOGUE);
+      setDialogueActionLabel('انطلق للمغامرة');
+      setPhase('INTRO_DIALOGUE');
+    } else if (phaseRef.current === 'PAUSED') {
+      setPhase('PLAYING');
+    } else if (phaseRef.current === 'VICTORY' || phaseRef.current === 'GAME_OVER') {
+      engineRef.current?.resetLevel();
+      setPhase('PLAYING');
+    }
   }, [setPhase]);
 
   const isPlayViewportActive =
@@ -245,14 +286,15 @@ export default function App() {
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#0f0f13]">
       {/* Isolated Full-Viewport 60fps Game Canvas */}
-      <div className="fixed inset-0 z-0">
+      <div className="no-print fixed inset-0 z-0">
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
 
       {/* Title Screen */}
-      {phase === 'TITLE' && (
+      {phase === 'TITLE' && !showGdd && (
         <TitleScreen
           onStart={handleStartFromTitle}
+          onOpenGdd={handleOpenGdd}
           muted={muted}
           onToggleMute={handleToggleMute}
         />
@@ -260,7 +302,8 @@ export default function App() {
 
       {/* Unobtrusive Top HUD */}
       {isPlayViewportActive && (
-        <GameHud
+        <div className="no-print">
+          <GameHud
           hud={hud}
           muted={muted}
           showTouchControls={showTouchControls}
@@ -272,11 +315,12 @@ export default function App() {
             setPhase('PAUSED');
           }}
         />
+        </div>
       )}
 
       {/* Contextual Action Banner when near the Cracked Dam */}
       {phase === 'PLAYING' && hud.nearDam && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4 sm:bottom-10">
+        <div className="no-print pointer-events-none fixed inset-x-0 bottom-24 z-20 flex justify-center px-4 sm:bottom-10">
           <button
             type="button"
             onClick={() => engineRef.current?.triggerInteract()}
@@ -348,8 +392,8 @@ export default function App() {
       )}
 
       {/* Pause Modal */}
-      {phase === 'PAUSED' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#0f0f13]/80 p-4">
+      {phase === 'PAUSED' && !showGdd && (
+        <div className="no-print fixed inset-0 z-40 flex items-center justify-center bg-[#0f0f13]/80 p-4">
           <div className="w-full max-w-md rounded-2xl border-2 border-[#b87333] bg-[#1a1a24] p-6 text-center shadow-[0_20px_55px_rgba(0,0,0,0.9)]">
             <h2 className="font-display text-2xl font-bold text-[#ff9d00]">
               إيقاف مؤقت
@@ -380,6 +424,15 @@ export default function App() {
 
               <button
                 type="button"
+                onClick={handleOpenGdd}
+                className="font-display flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#ff9d00]/75 bg-[#13131b] px-5 py-2.5 text-base font-bold text-[#ff9d00] hover:bg-[#b87333]/20"
+              >
+                <BookOpen className="h-4 w-4" />
+                <span>وثيقة تصميم اللعبة (GDD)</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={handleRestartStage}
                 className="font-display flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b87333]/70 bg-[#13131b] px-5 py-2.5 text-base font-semibold text-[#f0f0f5] hover:border-[#ff9d00] hover:text-[#ff9d00]"
               >
@@ -401,8 +454,8 @@ export default function App() {
       )}
 
       {/* Game Over Modal */}
-      {phase === 'GAME_OVER' && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#0f0f13]/85 p-4">
+      {phase === 'GAME_OVER' && !showGdd && (
+        <div className="no-print fixed inset-0 z-40 flex items-center justify-center bg-[#0f0f13]/85 p-4">
           <div className="w-full max-w-md rounded-2xl border-2 border-[#e74c3c] bg-[#1a1a24] p-6 text-center shadow-[0_20px_55px_rgba(0,0,0,0.9)]">
             <h2 className="font-display text-2xl font-bold text-[#e74c3c]">
               نفدت طاقة القهوة السعودية!
@@ -435,11 +488,21 @@ export default function App() {
       )}
 
       {/* Stage 1 Victory & Educational Summary Modal */}
-      {phase === 'VICTORY' && (
+      {phase === 'VICTORY' && !showGdd && (
         <VictoryModal
           hud={hud}
           onReplay={handleRestartStage}
           onMainMenu={handleReturnTitle}
+          onOpenGdd={handleOpenGdd}
+        />
+      )}
+
+      {/* Integrated GDD Document Page (Print / Save PDF Ready) */}
+      {showGdd && (
+        <GddDocumentView
+          onPlayGame={handlePlayFromGdd}
+          onReturnToTitle={handleReturnTitle}
+          canResumeGame={phase === 'PAUSED'}
         />
       )}
     </div>

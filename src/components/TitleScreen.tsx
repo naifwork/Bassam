@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Play, Headphones, Square } from 'lucide-react';
+import { Volume2, VolumeX, Play, Headphones, Square, BookOpen } from 'lucide-react';
 import { ASSETS } from '../game/levelData';
+import { GDD_CREDITS } from '../data/gddStudents';
 
 interface TitleScreenProps {
   onStart: () => void;
+  onOpenGdd: () => void;
   muted: boolean;
   onToggleMute: () => void;
 }
 
-export function TitleScreen({ onStart, muted, onToggleMute }: TitleScreenProps) {
+export function TitleScreen({ onStart, onOpenGdd, muted, onToggleMute }: TitleScreenProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [narrationPlaying, setNarrationPlaying] = useState(false);
 
@@ -46,16 +48,26 @@ export function TitleScreen({ onStart, muted, onToggleMute }: TitleScreenProps) 
     }
   };
 
-  const handleStartClick = () => {
+  const stopNarration = () => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
+      setNarrationPlaying(false);
     }
+  };
+
+  const handleStartClick = () => {
+    stopNarration();
     onStart();
   };
 
+  const handleOpenGddClick = () => {
+    stopNarration();
+    onOpenGdd();
+  };
+
   return (
-    <div className="fixed inset-0 z-30 flex flex-col justify-between overflow-hidden bg-[#0f0f13]">
+    <div className="no-print fixed inset-0 z-30 flex flex-col justify-between overflow-hidden bg-[#0f0f13]">
       {/* Animated Key-Art Backdrop (Cracked Dam & Saudi Heritage Village) */}
       <div className="absolute inset-0 overflow-hidden">
         <img
@@ -84,18 +96,20 @@ export function TitleScreen({ onStart, muted, onToggleMute }: TitleScreenProps) 
       </div>
 
       {/* Top Subtle Utility Row */}
-      <div className="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8">
-        <div className="font-display text-sm text-[#f0f0f5]/80">
-          <span>مغامرة الجدول الدوري</span>
+      <div className="relative z-10 flex items-center justify-between gap-3 px-5 py-4 sm:px-8">
+        <div className="font-display text-xs text-[#f0f0f5]/85 sm:text-sm">
+          <span>{GDD_CREDITS.designCredit}</span>
           <span className="mx-2 text-[#b87333]" aria-hidden="true">·</span>
-          <span className="text-[#ff9d00]">المرحلة الأولى: جبال الدرع العربي</span>
+          <span>{GDD_CREDITS.coordinatorLabel}: {GDD_CREDITS.coordinatorName}</span>
+          <span className="mx-2 hidden text-[#b87333] sm:inline" aria-hidden="true">·</span>
+          <span className="hidden text-[#ff9d00] sm:inline">المرحلة الأولى: جبال الدرع العربي</span>
         </div>
 
         <button
           type="button"
           onClick={onToggleMute}
           aria-label={muted ? 'تشغيل المؤثرات الصوتية' : 'كتم المؤثرات الصوتية'}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#b87333]/60 bg-[#1a1a24]/90 text-[#ff9d00] transition-colors hover:border-[#ff9d00] hover:bg-[#b87333]/25 focus-visible:outline-2 focus-visible:outline-[#ff9d00]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#b87333]/60 bg-[#1a1a24]/90 text-[#ff9d00] transition-colors hover:border-[#ff9d00] hover:bg-[#b87333]/25 focus-visible:outline-2 focus-visible:outline-[#ff9d00]"
         >
           {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
         </button>
@@ -116,7 +130,6 @@ export function TitleScreen({ onStart, muted, onToggleMute }: TitleScreenProps) 
               <stop offset="100%" stopColor="#b87333" />
             </linearGradient>
           </defs>
-          {/* Decorative Sadu geometric wings */}
           <path
             d="M14 40 L72 40 M148 40 L206 40"
             stroke="url(#crestGold)"
@@ -125,7 +138,6 @@ export function TitleScreen({ onStart, muted, onToggleMute }: TitleScreenProps) 
           />
           <polygon points="50,40 58,33 66,40 58,47" fill="#b87333" stroke="#ff9d00" strokeWidth="1.2" />
           <polygon points="154,40 162,33 170,40 162,47" fill="#b87333" stroke="#ff9d00" strokeWidth="1.2" />
-          {/* Center Smelting Pot & Sword Emblem */}
           <circle cx="110" cy="37" r="27" fill="#1a1a24" stroke="url(#crestGold)" strokeWidth="2.5" />
           <path
             d="M95 36 L125 36 L121 52 Q110 57 99 52 Z"
@@ -194,7 +206,7 @@ export function TitleScreen({ onStart, muted, onToggleMute }: TitleScreenProps) 
           </div>
         </div>
 
-        {/* Primary CTA & Optional Audio Story Button */}
+        {/* Primary CTA + GDD Document + Optional Audio Story */}
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
@@ -203,6 +215,15 @@ export function TitleScreen({ onStart, muted, onToggleMute }: TitleScreenProps) 
           >
             <Play className="h-5 w-5 fill-current" />
             <span>ابدأ المغامرة</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenGddClick}
+            className="font-display flex min-h-[52px] items-center gap-2 whitespace-nowrap rounded-xl border border-[#ff9d00]/80 bg-[#1a1a24]/92 px-5 py-3 text-base font-bold text-[#ff9d00] transition-colors duration-150 hover:bg-[#b87333]/25 focus-visible:outline-2 focus-visible:outline-[#00ffff]"
+          >
+            <BookOpen className="h-4 w-4" />
+            <span>وثيقة التصميم (GDD)</span>
           </button>
 
           <button

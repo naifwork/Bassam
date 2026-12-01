@@ -1,4 +1,4 @@
-import { Award, RotateCcw, Home, ShieldCheck } from 'lucide-react';
+import { Award, RotateCcw, Home, ShieldCheck, BookOpen } from 'lucide-react';
 import { ASSETS } from '../game/levelData';
 import type { HudSnapshot } from '../game/types';
 
@@ -6,15 +6,16 @@ interface VictoryModalProps {
   hud: HudSnapshot;
   onReplay: () => void;
   onMainMenu: () => void;
+  onOpenGdd: () => void;
 }
 
-export function VictoryModal({ hud, onReplay, onMainMenu }: VictoryModalProps) {
+export function VictoryModal({ hud, onReplay, onMainMenu, onOpenGdd }: VictoryModalProps) {
   const mins = Math.floor(hud.elapsedSeconds / 60);
   const secs = hud.elapsedSeconds % 60;
   const formattedTime = `${mins}:${secs.toString().padStart(2, '0')}`;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#0f0f13]/86 p-4">
+    <div className="no-print fixed inset-0 z-40 flex items-center justify-center bg-[#0f0f13]/86 p-4">
       <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-[#2ecc71] bg-[#1a1a24] p-5 shadow-[0_22px_65px_rgba(0,0,0,0.92)] sm:p-7">
         {/* Victory Banner */}
         <div className="flex flex-col items-center text-center">
@@ -107,11 +108,20 @@ export function VictoryModal({ hud, onReplay, onMainMenu }: VictoryModalProps) {
 
           <button
             type="button"
+            onClick={onOpenGdd}
+            className="font-display flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-xl border border-[#ff9d00]/80 bg-[#13131b] px-5 py-2.5 text-base font-bold text-[#ff9d00] transition-colors hover:bg-[#b87333]/20"
+          >
+            <BookOpen className="h-4 w-4" />
+            <span>وثيقة التصميم (GDD)</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onMainMenu}
             className="font-display flex min-h-[48px] items-center gap-2 whitespace-nowrap rounded-xl border border-[#b87333]/70 bg-[#13131b] px-5 py-2.5 text-base font-semibold text-[#f0f0f5] transition-colors hover:border-[#ff9d00] hover:text-[#ff9d00]"
           >
             <Home className="h-4 w-4" />
-            <span>العودة للقائمة الرئيسية</span>
+            <span>القائمة الرئيسية</span>
           </button>
         </div>
       </div>
