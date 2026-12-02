@@ -156,7 +156,7 @@ export function TitleScreen({ onStart, onOpenGdd, muted, onToggleMute }: TitleSc
             fill="#0f0f13"
             fontSize="9"
             fontWeight="700"
-            fontFamily="Reem Kufi, sans-serif"
+            fontFamily="Alan Sans, sans-serif"
             textAnchor="middle"
           >
             Fe + Cr

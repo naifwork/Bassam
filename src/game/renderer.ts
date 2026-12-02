@@ -363,7 +363,7 @@ function drawChromiumBurrowCave(ctx: CanvasRenderingContext2D, cx: number, groun
 
   // Signpost caption etched subtly on rock
   ctx.fillStyle = 'rgba(0, 255, 255, 0.78)';
-  ctx.font = '600 13px "Reem Kufi", sans-serif';
+  ctx.font = '600 13px "Alan Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('جحر بلورات الكروم (Cr)', 6, -138);
 
@@ -440,7 +440,7 @@ function drawHematiteVein(ctx: CanvasRenderingContext2D, vein: HematiteVein, tim
 
   // Element symbol label
   ctx.fillStyle = '#ff9d00';
-  ctx.font = '700 13px "Reem Kufi", sans-serif';
+  ctx.font = '700 13px "Alan Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Fe هيماتيت', 0, -82);
 
@@ -511,7 +511,7 @@ function drawChromiumCluster(ctx: CanvasRenderingContext2D, cr: ChromiumCluster,
   ctx.stroke();
 
   ctx.fillStyle = '#00ffff';
-  ctx.font = '700 13px "Reem Kufi", sans-serif';
+  ctx.font = '700 13px "Alan Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Cr كروم', 0, -40);
 
@@ -584,7 +584,7 @@ function drawSaudiCoffeeCup(ctx: CanvasRenderingContext2D, cup: CoffeeCupItem, t
   }
 
   ctx.fillStyle = '#2ecc71';
-  ctx.font = '700 12px "Reem Kufi", sans-serif';
+  ctx.font = '700 12px "Alan Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('+30% قهوة', 0, -34);
 
@@ -736,7 +736,7 @@ function drawSandFox(ctx: CanvasRenderingContext2D, fox: SandFox, time: number):
   if (fox.aiState === 'WINDUP') {
     ctx.scale(fox.facing, 1); // flip text right-side up
     ctx.fillStyle = '#ff3b30';
-    ctx.font = '700 18px "Reem Kufi", sans-serif';
+    ctx.font = '700 18px "Alan Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('!', 0, -66);
   } else if (fox.aiState === 'STUNNED') {
@@ -887,7 +887,7 @@ function drawUncleKhather(
 
   // Name & interaction prompt
   ctx.fillStyle = '#ff9d00';
-  ctx.font = '700 13px "Reem Kufi", sans-serif';
+  ctx.font = '700 13px "Alan Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('العم خاثر', 0, -98);
 
@@ -900,7 +900,7 @@ function drawUncleKhather(
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = '#2ecc71';
-    ctx.font = '600 12px "Reem Kufi", sans-serif';
+    ctx.font = '600 12px "Alan Sans", sans-serif';
     ctx.fillText('اضغط E للنصيحة', 0, -114);
   }
 
@@ -1269,7 +1269,7 @@ function drawDamWall(
 
   // Dam Label & Contextual Callout
   ctx.fillStyle = dam.repaired ? '#2ecc71' : '#ff9d00';
-  ctx.font = '700 15px "Reem Kufi", sans-serif';
+  ctx.font = '700 15px "Alan Sans", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(dam.repaired ? 'تم ترميم السد بالفولاذ!' : 'جدار السد المتصدع', dam.x + 45, dam.y - 28);
 
@@ -1282,7 +1282,7 @@ function drawDamWall(
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = hasStainlessSteel ? '#2ecc71' : '#ff9d00';
-    ctx.font = '700 13px "Reem Kufi", sans-serif';
+    ctx.font = '700 13px "Alan Sans", sans-serif';
     ctx.fillText(
       hasStainlessSteel ? 'اضغط E للحام السد بالفولاذ' : 'تحتاج سبيكة الفولاذ (Fe+Cr)',
       dam.x - 16,
@@ -1328,7 +1328,7 @@ function drawFloatingTexts(ctx: CanvasRenderingContext2D, texts: FloatingText[])
     const progress = 1 - ft.life / ft.maxLife;
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - progress * progress);
-    ctx.font = '700 16px "Reem Kufi", sans-serif';
+    ctx.font = '700 16px "Alan Sans", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#0f0f13';
     ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
