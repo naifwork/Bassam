@@ -97,12 +97,8 @@ export function TitleScreen({ onStart, onOpenGdd, muted, onToggleMute }: TitleSc
 
       {/* Top Subtle Utility Row */}
       <div className="relative z-10 flex items-center justify-between gap-3 px-5 py-4 sm:px-8">
-        <div className="font-display text-xs text-[#f0f0f5]/85 sm:text-sm">
-          <span>{GDD_CREDITS.designCredit}</span>
-          <span className="mx-2 text-[#b87333]" aria-hidden="true">·</span>
-          <span>{GDD_CREDITS.coordinatorLabel}: {GDD_CREDITS.coordinatorName}</span>
-          <span className="mx-2 hidden text-[#b87333] sm:inline" aria-hidden="true">·</span>
-          <span className="hidden text-[#ff9d00] sm:inline">المرحلة الأولى: جبال الدرع العربي</span>
+        <div className="font-display text-xs text-[#ff9d00] sm:text-sm">
+          <span>المرحلة الأولى: جبال الدرع العربي</span>
         </div>
 
         <button

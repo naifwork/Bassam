@@ -682,7 +682,12 @@ export function GddDocumentView({
                     التصميم
                   </th>
                   <td className="px-4 py-3 font-display text-sm font-bold text-[#2ecc71]">
-                    {GDD_CREDITS.designCredit}
+                    <div>{GDD_CREDITS.designCredit}</div>
+                    <div className="mt-1 space-y-0.5 text-xs font-normal text-[#f0f0f5]/90">
+                      {PARTICIPATING_STUDENTS.map((name, i) => (
+                        <div key={name}>{i + 1}- {name}</div>
+                      ))}
+                    </div>
                   </td>
                 </tr>
                 <tr className="border-b border-[#2e2e3d]">
